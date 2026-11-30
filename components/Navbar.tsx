@@ -3,12 +3,14 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Menu, X, MessageCircle } from "lucide-react";
-import { waLink } from "@/lib/menu";
+import { LOGO_SRC, waLink } from "@/lib/menu";
 
 const links = [
   { href: "#menu", label: "Menú de la Semana" },
-  { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#planes", label: "Planes" },
+  { href: "#congelados", label: "Congelados" },
+  { href: "#postres", label: "Postres" },
+  { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 
@@ -31,14 +33,14 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <a href="#inicio" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <Image src="/logo-caldero.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" priority />
+          <Image src={LOGO_SRC} alt="" width={40} height={42} className="h-11 w-auto" priority />
           <span className="leading-none">
             <span className="block font-display text-lg font-bold tracking-wide text-flame">EL CALDERO</span>
             <span className="block text-[11px] text-cream/70">de magia y sabor</span>
           </span>
         </a>
 
-        <ul className="hidden items-center gap-7 text-sm text-cream/80 lg:flex">
+        <ul className="hidden items-center gap-7 text-sm text-cream/80 xl:flex">
           {links.map((l) => (
             <li key={l.href}>
               <a href={l.href} className="transition-colors hover:text-flame">
@@ -59,7 +61,7 @@ export default function Navbar() {
           </a>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream hover:bg-white/10 lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-cream hover:bg-white/10 xl:hidden"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -70,7 +72,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div className="border-t border-white/5 px-4 pb-5 lg:hidden">
+        <div className="border-t border-white/5 px-4 pb-5 xl:hidden">
           <ul className="flex flex-col py-2">
             {links.map((l) => (
               <li key={l.href}>

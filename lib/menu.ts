@@ -1,21 +1,23 @@
+// Sin etiqueta para celíacos: la cocina tiene riesgo de contaminación cruzada.
 export const DISH_TAGS = [
-  "Apto Celíacos",
+  "Vegetariano",
   "Apto Hipertensos",
   "Apto Diabéticos",
   "Sin Lactosa",
-  "Veggie",
   "Alto en Proteína",
 ] as const;
 
 export type DishTag = (typeof DISH_TAGS)[number];
 
-export const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Variante semanal", "Opción Veggie", "Extra"] as const;
+export const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Opción vegetariana", "Extra"] as const;
 
 export type MenuConfig = {
   id: number;
   week_title: string;
   notice: string;
   show_macros: boolean;
+  frozen_intro: string;
+  desserts_intro: string;
   updated_at?: string;
 };
 
@@ -32,6 +34,29 @@ export type Dish = {
   fats: number | null;
   image_url: string | null;
 };
+
+export type CatalogSection = "congelados" | "postres";
+
+/** Producto con precio unitario (congelados / postres). No forma parte de los planes semanales. */
+export type CatalogItem = {
+  id: string;
+  section: CatalogSection;
+  sort_order: number;
+  name: string;
+  size_note: string;
+  description: string;
+  price: number | null;
+  flavors: string[];
+  veggie_price: number | null;
+  veggie_flavors: string[];
+  image_url: string | null;
+};
+
+export function formatPrice(n: number) {
+  return "$" + n.toLocaleString("es-UY");
+}
+
+export const LOGO_SRC = "/logo-caldero.webp";
 
 export const PHOTO_BUCKET = "dish-photos";
 

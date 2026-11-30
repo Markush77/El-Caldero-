@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, MessageCircle, Flame, Leaf } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { DISH_TAGS, waLink, type Dish, type MenuConfig } from "@/lib/menu";
+import { DISH_TAGS, LOGO_SRC, waLink, type Dish, type MenuConfig } from "@/lib/menu";
 import DishTags from "./DishTags";
 
 const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
@@ -42,7 +42,7 @@ function DishCard({ dish, showMacros, withMedia }: { dish: Dish; showMacros: boo
         // Si otros platos tienen foto, este muestra un placeholder de marca para que las tarjetas queden parejas.
         <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-carbon-3 to-carbon" aria-hidden>
           <div className="absolute h-40 w-40 rounded-full bg-ember/25 blur-3xl" />
-          <Image src="/logo-caldero.png" alt="" width={120} height={120} className="relative h-28 w-28 rounded-full object-cover opacity-90" />
+          <Image src={LOGO_SRC} alt="" width={120} height={125} className="relative h-32 w-auto opacity-95" />
           <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-ember to-flame" />
         </div>
       ) : (

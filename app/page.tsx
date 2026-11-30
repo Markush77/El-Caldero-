@@ -18,26 +18,31 @@ import Navbar from "@/components/Navbar";
 import MenuSection from "@/components/MenuSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, waLink } from "@/lib/menu";
+import CatalogSection from "@/components/CatalogSection";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LOGO_SRC, PHONE_DISPLAY, waLink } from "@/lib/menu";
 
 const benefits = [
   { icon: BadgeCheck, title: "Aval Nutricional", text: "Menús equilibrados y macro-completos, pensados para que comas rico y bien toda la semana." },
   { icon: Stethoscope, title: "Asesoría Personalizada", text: "Posibilidad de complementar tu plan con asesoría nutricional según tus objetivos." },
-  { icon: Truck, title: "Logística Resuelta", text: "Entregas programadas 2 veces por semana para máxima frescura, directo en tu puerta." },
+  { icon: Truck, title: "Logística Resuelta", text: "Llevamos tu pedido a domicilio en todo Montevideo, fresco y listo para tu semana." },
   { icon: ChefHat, title: "Sabor Casero", text: "Cocina artesanal con ingredientes reales. Solo calentás y disfrutás." },
 ];
 
 const steps = [
   { icon: ClipboardList, title: "Elegí tu plan", text: "Semanal (5 viandas) o mensual (20 viandas). Nos escribís por WhatsApp y coordinamos." },
-  { icon: CalendarDays, title: "Mirá el menú", text: "Cada semana publicamos el menú en esta web. Pedidos abiertos hasta el domingo." },
-  { icon: Truck, title: "Recibí 2 envíos", text: "Entregamos 2 veces por semana, de 10:00 a 13:00 hs, para que todo llegue fresco." },
+  { icon: CalendarDays, title: "Pedí hasta el sábado", text: "Cada semana publicamos el menú en esta web. El sábado cerramos los pedidos de la semana siguiente." },
+  { icon: Truck, title: "Recibí lunes y jueves", text: "Repartimos lunes y jueves de 10 a 13 hs, en todo Montevideo." },
   { icon: Snowflake, title: "Calentá y disfrutá", text: "Conservá en heladera y calentá en microondas u horno. ¡Listo en minutos!" },
 ];
 
 const faqs = [
   {
-    q: "¿Cómo son los 2 envíos semanales?",
-    a: "Repartimos la semana en dos entregas (por ejemplo, lunes y miércoles) en el horario de 10:00 a 13:00 hs. Así tus viandas llegan siempre frescas y no tenés que ocupar toda la heladera.",
+    q: "¿Qué días entregan y a qué zonas?",
+    a: "Repartimos los lunes y los jueves, de 10 a 13 hs, en todo Montevideo. Así tus viandas llegan siempre frescas y no tenés que ocupar toda la heladera.",
+  },
+  {
+    q: "¿Hasta cuándo puedo hacer mi pedido?",
+    a: "El cierre de pedidos es el sábado, para la semana siguiente. Coordinamos el pago por WhatsApp al confirmar tu pedido.",
   },
   {
     q: "¿Cómo conservo y caliento las viandas?",
@@ -45,19 +50,15 @@ const faqs = [
   },
   {
     q: "¿Qué incluye la asesoría nutricional?",
-    a: "Todos nuestros menús tienen aval nutricional. Si querés ir un paso más allá, podés sumar asesoría personalizada para adaptar porciones y platos a tus objetivos (descenso de peso, ganancia muscular, celiaquía, diabetes, hipertensión, etc.). Consultanos por WhatsApp.",
+    a: "Todos nuestros menús tienen aval nutricional. Si querés ir un paso más allá, podés sumar asesoría personalizada para adaptar porciones y platos a tus objetivos (descenso de peso, ganancia muscular, diabetes, hipertensión, etc.). Consultanos por WhatsApp.",
   },
   {
-    q: "¿A qué zonas envían?",
-    a: "Hacemos envíos a domicilio en nuestra zona de reparto. Escribinos por WhatsApp con tu dirección y te confirmamos la cobertura y el día de entrega al instante.",
+    q: "¿Tienen opciones vegetarianas?",
+    a: "Sí. Cada semana hay una opción vegetariana además del menú de todos los días, y en el menú marcamos con etiquetas los platos vegetarianos, aptos para diabéticos o hipertensos, entre otros. Podés filtrarlos arriba del menú.",
   },
   {
-    q: "¿Tienen opciones para celíacos, diabéticos o veggies?",
-    a: "Sí. En el menú de cada semana marcamos los platos aptos con etiquetas (Apto Celíacos, Apto Diabéticos, Veggie, etc.) y podés filtrarlos arriba del menú. Además hay una variante semanal alternativa.",
-  },
-  {
-    q: "¿Cómo pago y hasta cuándo puedo pedir?",
-    a: "Los pedidos se toman hasta el domingo a las 20:00 hs para la semana siguiente. Coordinamos el pago por WhatsApp al confirmar tu plan.",
+    q: "¿Los congelados y los postres están incluidos en los planes?",
+    a: "No. Los congelados y las preparaciones dulces se venden por unidad, aparte de los planes semanal y mensual. Podés sumarlos a tu pedido cuando quieras.",
   },
 ];
 
@@ -93,30 +94,16 @@ export default function Home() {
                   Ver Planes
                 </a>
               </div>
-              <dl className="mt-10 flex justify-center gap-8 text-left lg:justify-start">
-                <div>
-                  <dt className="text-xs uppercase tracking-wider text-cream/50">Desde</dt>
-                  <dd className="font-display text-2xl font-bold text-flame">$330<span className="text-sm text-cream/60"> /vianda</span></dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase tracking-wider text-cream/50">Envíos</dt>
-                  <dd className="font-display text-2xl font-bold text-flame">2<span className="text-sm text-cream/60"> por semana</span></dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase tracking-wider text-cream/50">Entregas</dt>
-                  <dd className="font-display text-2xl font-bold text-flame">10–13<span className="text-sm text-cream/60"> hs</span></dd>
-                </div>
-              </dl>
             </div>
-            <div className="relative mx-auto w-full max-w-sm lg:max-w-md">
-              <div className="absolute inset-6 rounded-full bg-flame/25 blur-3xl" aria-hidden />
+            <div className="relative mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-md">
+              <div className="absolute inset-10 rounded-full bg-flame/30 blur-3xl" aria-hidden />
               <Image
-                src="/logo-caldero.png"
+                src={LOGO_SRC}
                 alt="Logo de El Caldero: un caldero negro sobre leña con llamas"
-                width={420}
-                height={420}
+                width={520}
+                height={543}
                 priority
-                className="relative w-full rounded-[2.5rem]"
+                className="relative w-full drop-shadow-[0_20px_40px_rgba(217,98,43,0.35)]"
               />
             </div>
           </div>
@@ -206,8 +193,15 @@ export default function Home() {
                 </a>
               </div>
             </div>
+            <p className="mt-8 text-center text-sm text-cream/60">
+              Los <a href="#congelados" className="text-flame underline-offset-4 hover:underline">congelados</a> y las{" "}
+              <a href="#postres" className="text-flame underline-offset-4 hover:underline">preparaciones dulces</a> se piden aparte, con precio por unidad.
+            </p>
           </div>
         </section>
+
+        <CatalogSection section="congelados" />
+        <CatalogSection section="postres" />
 
         {/* CÓMO FUNCIONA */}
         <section id="como-funciona" className="bg-carbon py-20 sm:py-28">
@@ -271,7 +265,7 @@ export default function Home() {
       <footer className="border-t border-white/5 bg-carbon py-12 text-sm text-cream/60">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 px-4 sm:px-6 md:flex-row">
           <div className="flex items-center gap-3">
-            <Image src="/logo-caldero.png" alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
+            <Image src={LOGO_SRC} alt="" width={48} height={50} className="h-12 w-auto" />
             <div>
               <p className="font-display text-lg font-bold text-flame">EL CALDERO</p>
               <p className="text-cream/60">de magia y sabor · Comida balanceada con alma</p>
@@ -285,7 +279,7 @@ export default function Home() {
               <Phone className="h-4 w-4" aria-hidden /> {PHONE_DISPLAY}
             </a>
             <span className="inline-flex items-center gap-2">
-              <MapPin className="h-4 w-4" aria-hidden /> Uruguay
+              <MapPin className="h-4 w-4" aria-hidden /> Montevideo, Uruguay
             </span>
           </div>
         </div>
