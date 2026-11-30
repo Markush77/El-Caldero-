@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-carbon: #1a1412;
+  --color-carbon-2: #231a16;
+  --color-carbon-3: #2e2320;
+  --color-ember: #d9622b;
+  --color-flame: #f28500;
+  --color-cream: #faf5f0;
+  --color-bone: #f1e7dc;
+  --color-ink: #2a1f1b;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-carbon);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+}
+
+.text-fire {
+  background: linear-gradient(100deg, #f9b24a 0%, #f28500 45%, #d9622b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grain {
+  background-image: radial-gradient(rgba(242, 133, 0, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes ember-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-220px) scale(0.4); opacity: 0; }
+}
+.ember {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #f28500;
+  box-shadow: 0 0 8px #f28500;
+  animation: ember-rise 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ember { animation: none; display: none; }
+}
+
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-icon { transform: rotate(45deg); }
