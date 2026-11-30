@@ -23,6 +23,7 @@ import {
 import { getSupabase } from "@/lib/supabase";
 import { DAYS, DISH_TAGS, PHOTO_BUCKET, photoPathFromUrl, type Dish, type MenuConfig } from "@/lib/menu";
 import { compressImage } from "@/lib/image";
+import { useNetlifyBadgeOffset } from "@/lib/useNetlifyBadge";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
 type MacroKey = "kcal" | "protein" | "carbs" | "fats";
@@ -285,6 +286,7 @@ function Dashboard({ session }: { session: Session }) {
   const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [toast, setToast] = useState<Toast>(null);
+  const badge = useNetlifyBadgeOffset();
 
   const showToast = useCallback((t: Toast) => {
     setToast(t);
@@ -408,7 +410,7 @@ function Dashboard({ session }: { session: Session }) {
   }
 
   return (
-    <div className="pb-28">
+    <div style={{ paddingBottom: 112 + badge }}>
       <header className="sticky top-0 z-40 border-b border-white/5 bg-carbon/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <div className="flex items-center gap-2.5">
@@ -511,7 +513,7 @@ function Dashboard({ session }: { session: Session }) {
         </section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-carbon/95 backdrop-blur">
+      <div style={{ paddingBottom: badge }} className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-carbon/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl gap-3 px-4 py-3">
           <a
             href="/#menu"
