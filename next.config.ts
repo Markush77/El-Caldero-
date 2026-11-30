@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+// Todo el contenido dinámico (menú, admin) se carga en el navegador desde Supabase,
+// así que el sitio se exporta como estático y Netlify lo sirve sin funciones.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {
