@@ -11,7 +11,8 @@ Landing + panel de administración para **@elcaldero_viandas** (viandas con aval
 | Tabla | Uso |
 |---|---|
 | `menu_config` | Fila única (`id = 1`): título de la semana, aviso, `show_macros` |
-| `menu_dishes` | Platos: `day`, `sort_order`, `name`, `description`, `tags text[] default '{}'`, `kcal`, `protein`, `carbs`, `fats` |
+| `menu_dishes` | Platos: `day`, `sort_order`, `name`, `description`, `tags text[] default '{}'`, `kcal`, `protein`, `carbs`, `fats`, `image_url` |
+| Storage `dish-photos` | Fotos de los platos (lectura pública, escritura solo admins). El admin las comprime a WebP ≤1400px antes de subirlas. |
 | `caldero_admins` | `user_id` de las cuentas con permiso de edición |
 
 RLS: `SELECT` público; `INSERT/UPDATE/DELETE` solo si `public.is_caldero_admin()` es verdadero.

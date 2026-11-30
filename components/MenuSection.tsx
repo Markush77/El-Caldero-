@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, MessageCircle, Flame, Leaf } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
@@ -21,12 +22,33 @@ function Macro({ label, value, unit }: { label: string; value: number | null; un
   );
 }
 
-function DishCard({ dish, showMacros }: { dish: Dish; showMacros: boolean }) {
+function DishCard({ dish, showMacros, withMedia }: { dish: Dish; showMacros: boolean; withMedia: boolean }) {
   const isWeekday = WEEKDAYS.includes(dish.day);
   const hasMacros = showMacros && [dish.kcal, dish.protein, dish.carbs, dish.fats].some((v) => v !== null);
   return (
-    <article className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl bg-cream p-5 text-ink shadow-xl shadow-black/30 ring-1 ring-black/5 transition hover:-translate-y-0.5">
-      <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ember to-flame" aria-hidden />
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-cream text-ink shadow-xl shadow-black/30 ring-1 ring-black/5 transition hover:-translate-y-0.5">
+      {dish.image_url ? (
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-bone">
+          <Image
+            src={dish.image_url}
+            alt={dish.name}
+            fill
+            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
+          />
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-ember to-flame" aria-hidden />
+        </div>
+      ) : withMedia ? (
+        // Si otros platos tienen foto, este muestra un placeholder de marca para que las tarjetas queden parejas.
+        <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-carbon-3 to-carbon" aria-hidden>
+          <div className="absolute h-40 w-40 rounded-full bg-ember/25 blur-3xl" />
+          <Image src="/logo-caldero.png" alt="" width={120} height={120} className="relative h-28 w-28 rounded-full object-cover opacity-90" />
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-ember to-flame" />
+        </div>
+      ) : (
+        <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ember to-flame" aria-hidden />
+      )}
+      <div className="flex flex-1 flex-col gap-3 p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-ember">
           {isWeekday ? <Flame className="h-3.5 w-3.5" aria-hidden /> : <Leaf className="h-3.5 w-3.5" aria-hidden />}
@@ -44,6 +66,7 @@ function DishCard({ dish, showMacros }: { dish: Dish; showMacros: boolean }) {
           <Macro label="Grasa" value={dish.fats} unit="g" />
         </div>
       )}
+      </div>
     </article>
   );
 }
@@ -146,7 +169,10 @@ export default function MenuSection() {
             Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-48 animate-pulse rounded-2xl bg-white/5" />
             ))}
-          {status === "ready" && visible.map((d) => <DishCard key={d.id} dish={d} showMacros={!!config?.show_macros} />)}
+          {status === "ready" &&
+            visible.map((d) => (
+              <DishCard key={d.id} dish={d} showMacros={!!config?.show_macros} withMedia={visible.some((x) => x.image_url)} />
+            ))}
         </div>
 
         {status === "error" && (

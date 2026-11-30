@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   ArrowDown,
@@ -16,9 +16,13 @@ import {
   CheckCircle2,
   AlertTriangle,
   Lock,
+  Camera,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { DAYS, DISH_TAGS, type Dish, type MenuConfig } from "@/lib/menu";
+import { DAYS, DISH_TAGS, PHOTO_BUCKET, photoPathFromUrl, type Dish, type MenuConfig } from "@/lib/menu";
+import { compressImage } from "@/lib/image";
 
 type Toast = { kind: "ok" | "error"; text: string } | null;
 type MacroKey = "kcal" | "protein" | "carbs" | "fats";
@@ -34,6 +38,7 @@ const emptyDish = (day: string, sort: number): Dish => ({
   protein: null,
   carbs: null,
   fats: null,
+  image_url: null,
 });
 
 const inputCls =
@@ -93,6 +98,8 @@ function DishEditor({
   onChange,
   onRemove,
   onMove,
+  onPhoto,
+  onError,
 }: {
   dish: Dish;
   index: number;
@@ -100,7 +107,40 @@ function DishEditor({
   onChange: (d: Dish) => void;
   onRemove: () => void;
   onMove: (dir: -1 | 1) => void;
+  onPhoto: (url: string | null) => void;
+  onError: (msg: string) => void;
 }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      onError("El archivo tiene que ser una imagen.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const blob = await compressImage(file);
+      const ext = blob.type === "image/webp" ? "webp" : "jpg";
+      const path = `${dish.id}/${Date.now()}.${ext}`;
+      const sb = getSupabase();
+      const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, {
+        contentType: blob.type,
+        cacheControl: "31536000",
+        upsert: false,
+      });
+      if (error) throw error;
+      onPhoto(sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+    } catch (e) {
+      console.error(e);
+      onError("No se pudo subir la foto. Probá de nuevo.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
   const set = <K extends keyof Dish>(k: K, v: Dish[K]) => onChange({ ...dish, [k]: v });
   const toggleTag = (t: string) =>
     set("tags", dish.tags.includes(t) ? dish.tags.filter((x) => x !== t) : [...dish.tags, t]);
@@ -127,6 +167,53 @@ function DishEditor({
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => handleFile(e.target.files?.[0])}
+        aria-label="Foto del plato"
+      />
+      {dish.image_url ? (
+        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-bone sm:aspect-[16/9]">
+          <Image src={dish.image_url} alt={dish.name || "Foto del plato"} fill sizes="(min-width: 768px) 720px, 100vw" className="object-cover" />
+          {uploading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white">
+              <Loader2 className="h-7 w-7 animate-spin" />
+            </div>
+          )}
+          <div className="absolute bottom-2 right-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink shadow hover:bg-white"
+            >
+              <Camera className="h-3.5 w-3.5" /> Cambiar
+            </button>
+            <button
+              type="button"
+              onClick={() => onPhoto(null)}
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-red-600 shadow hover:bg-white"
+            >
+              <X className="h-3.5 w-3.5" /> Quitar
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 py-5 text-sm font-semibold text-ink/55 transition hover:border-ember/60 hover:bg-ember/5 hover:text-ember disabled:opacity-60"
+        >
+          {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
+          {uploading ? "Subiendo foto…" : "Agregar foto del plato (opcional)"}
+        </button>
+      )}
 
       <input value={dish.name} onChange={(e) => set("name", e.target.value)} placeholder="Nombre del plato" className={`${inputCls} mt-3 font-semibold`} aria-label="Nombre del plato" />
       <textarea
@@ -192,6 +279,8 @@ function Dashboard({ session }: { session: Session }) {
   const [config, setConfig] = useState<MenuConfig>({ id: 1, week_title: "", notice: "", show_macros: false });
   const [dishes, setDishes] = useState<Dish[]>([]);
   const [originalIds, setOriginalIds] = useState<string[]>([]);
+  // Fotos guardadas en la base (las que se ven en la web). Se borran del Storage solo después de guardar.
+  const [savedPhotos, setSavedPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
@@ -214,11 +303,25 @@ function Dashboard({ session }: { session: Session }) {
       const list = ((d.data ?? []) as Dish[]).map((x) => ({ ...x, tags: x.tags ?? [] }));
       setDishes(list);
       setOriginalIds(list.map((x) => x.id));
+      setSavedPhotos(list.flatMap((x) => (x.image_url ? [x.image_url] : [])));
       setLoading(false);
     })();
   }, [sb]);
 
   const updateDish = (i: number, d: Dish) => setDishes((arr) => arr.map((x, j) => (j === i ? d : x)));
+  const removePhotoFiles = useCallback(
+    async (urls: (string | null)[]) => {
+      const paths = urls.map(photoPathFromUrl).filter((p): p is string => !!p);
+      if (paths.length) await sb.storage.from(PHOTO_BUCKET).remove(paths);
+    },
+    [sb]
+  );
+  const setDishPhoto = (i: number, url: string | null) => {
+    const prev = dishes[i]?.image_url ?? null;
+    // Una foto subida en esta sesión y todavía no publicada se puede borrar ya.
+    if (prev && prev !== url && !savedPhotos.includes(prev)) removePhotoFiles([prev]);
+    setDishes((arr) => arr.map((x, j) => (j === i ? { ...x, image_url: url } : x)));
+  };
   const removeDish = (i: number) => {
     const d = dishes[i];
     if (d.name && !confirm(`¿Eliminar "${d.name}"?`)) return;
@@ -265,11 +368,16 @@ function Dashboard({ session }: { session: Session }) {
           protein: d.protein,
           carbs: d.carbs,
           fats: d.fats,
+          image_url: d.image_url,
         }));
         const up = await sb.from("menu_dishes").upsert(rows);
         if (up.error) throw up.error;
       }
       setOriginalIds(currentIds);
+      const nowPhotos = dishes.flatMap((d) => (d.image_url ? [d.image_url] : []));
+      const stale = savedPhotos.filter((u) => !nowPhotos.includes(u));
+      setSavedPhotos(nowPhotos);
+      if (stale.length) removePhotoFiles(stale).catch(console.error);
       showToast({ kind: "ok", text: "¡Menú publicado! Ya se ve en la web." });
     } catch (e) {
       console.error(e);
@@ -376,6 +484,8 @@ function Dashboard({ session }: { session: Session }) {
                 onChange={(nd) => updateDish(i, nd)}
                 onRemove={() => removeDish(i)}
                 onMove={(dir) => moveDish(i, dir)}
+                onPhoto={(url) => setDishPhoto(i, url)}
+                onError={(msg) => showToast({ kind: "error", text: msg })}
               />
             ))}
           </div>

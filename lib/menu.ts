@@ -30,7 +30,18 @@ export type Dish = {
   protein: number | null;
   carbs: number | null;
   fats: number | null;
+  image_url: string | null;
 };
+
+export const PHOTO_BUCKET = "dish-photos";
+
+/** Path inside the bucket for a public Storage URL (null if it is not one of ours). */
+export function photoPathFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const marker = `/object/public/${PHOTO_BUCKET}/`;
+  const i = url.indexOf(marker);
+  return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
+}
 
 export const WHATSAPP_NUMBER = "59898121007";
 export const PHONE_DISPLAY = "098 121 007";
