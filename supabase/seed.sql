@@ -17,13 +17,13 @@ insert into public.menu_dishes (day, sort_order, name, description, tags, kcal, 
 ('Miércoles', 3, 'Pan de carne', 'Con calabacín al horno.', '{"Apto Diabéticos","Sin Lactosa"}', 470, 32, 28, 22),
 ('Jueves', 4, 'Tortilla de papas con jamón y queso', 'Con ensalada de lechuga y zanahoria.', '{}', 540, 24, 46, 26),
 ('Viernes', 5, 'Croquetas de arroz', 'Con ensalada de remolacha, choclo y zanahoria.', '{}', 490, 14, 70, 15),
-('Opción vegetariana', 6, 'Milanesas de zapallitos con arroz', 'Opción vegetariana disponible toda la semana.', '{"Vegetariano","Apto Hipertensos"}', 450, 13, 62, 14);
+('Variante semanal', 6, 'Milanesas de zapallitos con arroz', 'Opción vegetariana disponible toda la semana.', '{"Vegetariano","Apto Hipertensos"}', 450, 13, 62, 14);
 
-insert into public.catalog_items (section, sort_order, name, size_note, price, flavors, veggie_price, veggie_flavors) values
-('congelados', 1, 'Tartas', '26 cm de diámetro', 880, '{"Pollo","Napolitana","Atún"}', 820, '{"Acelga y calabacín","Pascualina","Zapallitos","Puerro"}'),
-('congelados', 2, 'Milanesas', '1 kg aprox. · 5 unidades', 850, '{"Carne","Pollo","Pescado","Jamón y queso"}', 700, '{"Zucchini","Berenjena","Zapallitos"}'),
-('congelados', 3, 'Tortillas', '20 cm de diámetro', 270, '{"Zapallito","Zucchini","Acelga","Brócoli","Papa"}', null, '{}'),
-('congelados', 4, 'Pan integral', '30 × 10 cm', 280, '{}', null, '{}'),
-('postres', 1, 'Budines', '', null, '{"Zanahoria y nueces"}', null, '{}'),
-('postres', 2, 'Galletitas', '', null, '{}', null, '{}'),
-('postres', 3, 'Tarteletas', '', null, '{}', null, '{}');
+insert into public.catalog_items (section, sort_order, name, singular_name, size_note, price, flavors, veggie_price, veggie_flavors) values
+('congelados', 1, 'Tartas', 'Tarta', '26 cm de diámetro', 880, '{"Pollo","Napolitana","Atún"}', 820, '{"Acelga y calabacín","Pascualina","Zapallitos","Puerro"}'),
+('congelados', 2, 'Milanesas', 'Milanesa', '1 kg aprox. · 5 unidades', 850, '{"Carne","Pollo","Pescado","Jamón y queso"}', 700, '{"Zucchini","Berenjena","Zapallitos"}'),
+('congelados', 3, 'Tortillas', 'Tortilla', '20 cm de diámetro', 270, '{"Zapallito","Zucchini","Acelga","Brócoli","Papa"}', null, '{}'),
+('congelados', 4, 'Pan integral', 'Pan integral', '30 × 10 cm', 280, '{}', null, '{}'),
+('postres', 1, 'Budines', 'Budín', '', null, '{"Zanahoria y nueces"}', null, '{}'),
+('postres', 2, 'Galletitas', 'Galletitas', '', null, '{}', null, '{}'),
+('postres', 3, 'Tarteletas', 'Tarteletas', '', null, '{}', null, '{}');

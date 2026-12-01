@@ -17,6 +17,7 @@ import {
 import Navbar from "@/components/Navbar";
 import MenuSection from "@/components/MenuSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import OrderBar from "@/components/OrderBar";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import CatalogSection from "@/components/CatalogSection";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LOGO_SRC, PHONE_DISPLAY, waLink } from "@/lib/menu";
@@ -54,7 +55,7 @@ const faqs = [
   },
   {
     q: "¿Tienen opciones vegetarianas?",
-    a: "Sí. Cada semana hay una opción vegetariana además del menú de todos los días, y en el menú marcamos con etiquetas los platos vegetarianos, aptos para diabéticos o hipertensos, entre otros. Podés filtrarlos arriba del menú.",
+    a: "Sí. Cada semana hay una variante semanal además del menú de todos los días, y en el menú marcamos con etiquetas los platos vegetarianos, aptos para diabéticos o hipertensos, entre otros. Podés filtrarlos arriba del menú.",
   },
   {
     q: "¿Los congelados y los postres están incluidos en los planes?",
@@ -293,6 +294,7 @@ export default function Home() {
 
       {/* Botón flotante WhatsApp */}
       <WhatsAppFloat />
+      <OrderBar />
     </>
   );
 }

@@ -2,75 +2,120 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { Leaf, MessageCircle, Snowflake, Cookie, Tag } from "lucide-react";
+import { Leaf, Snowflake, Cookie, Tag, Minus, Plus, ShoppingBag } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { formatPrice, waLink, type CatalogItem, type CatalogSection as Section } from "@/lib/menu";
+import { formatPrice, type CatalogItem, type CatalogSection as Section } from "@/lib/menu";
+import { cart, useCart, DEFAULT_OPTS, type Group, type DessertOpts } from "@/lib/cart";
 
-type Pick = { group: "normal" | "veggie"; flavor: string } | null;
-type Sugar = "con" | "sin";
-
-const COPY: Record<Section, { eyebrow: string; title: string; icon: typeof Snowflake; label: string }> = {
-  congelados: { eyebrow: "Congelados", title: "Menús frescos para congelar", icon: Snowflake, label: "congelados" },
-  postres: { eyebrow: "Preparaciones dulces", title: "Opción merienda, colación o postre", icon: Cookie, label: "preparaciones dulces" },
+const COPY: Record<Section, { eyebrow: string; title: string; icon: typeof Snowflake }> = {
+  congelados: { eyebrow: "Congelados", title: "Menús frescos para congelar", icon: Snowflake },
+  postres: { eyebrow: "Preparaciones dulces", title: "Opción merienda, colación o postre", icon: Cookie },
 };
 
-function FlavorChips({
-  flavors,
-  group,
-  pick,
-  onPick,
-  veggie,
-}: {
-  flavors: string[];
-  group: "normal" | "veggie";
-  pick: Pick;
-  onPick: (p: Pick) => void;
-  veggie?: boolean;
-}) {
-  if (!flavors.length) return null;
+/** Chip de sabor: tocar lo agrega al pedido; una vez agregado muestra − cantidad +. */
+function FlavorChip({ itemId, group, flavor, veggie }: { itemId: string; group: Group; flavor: string; veggie?: boolean }) {
+  useCart();
+  const qty = cart.qty(itemId, group, flavor);
+  const set = (n: number) => cart.setQty(itemId, group, flavor, n);
+
+  if (qty === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => set(1)}
+        className={`inline-flex items-center gap-1 rounded-full py-1.5 pl-3 pr-2.5 text-[13px] font-medium ring-1 ring-inset transition ${
+          veggie
+            ? "bg-emerald-50 text-emerald-900 ring-emerald-200 hover:bg-emerald-100"
+            : "bg-bone text-ink ring-ink/10 hover:ring-ember/50"
+        }`}
+        aria-label={`Agregar ${flavor}`}
+      >
+        {flavor} <Plus className="h-3.5 w-3.5 opacity-50" aria-hidden />
+      </button>
+    );
+  }
   return (
-    <ul className="mt-3 flex flex-wrap gap-1.5">
-      {flavors.map((f) => {
-        const on = pick?.group === group && pick.flavor === f;
-        return (
-          <li key={f}>
-            <button
-              type="button"
-              onClick={() => onPick(on ? null : { group, flavor: f })}
-              aria-pressed={on}
-              className={`rounded-full px-3 py-1 text-[13px] font-medium ring-1 ring-inset transition ${
-                on
-                  ? veggie
-                    ? "bg-emerald-600 text-white ring-emerald-600"
-                    : "bg-ember text-white ring-ember"
-                  : veggie
-                    ? "bg-emerald-50 text-emerald-900 ring-emerald-200 hover:bg-emerald-100"
-                    : "bg-bone text-ink ring-ink/10 hover:ring-ember/50"
-              }`}
-            >
-              {f}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <span
+      className={`inline-flex items-center rounded-full text-[13px] font-semibold text-white shadow ${veggie ? "bg-emerald-600" : "bg-ember"}`}
+    >
+      <button type="button" onClick={() => set(qty - 1)} className="rounded-full p-1.5 hover:bg-black/15" aria-label={`Quitar uno de ${flavor}`}>
+        <Minus className="h-3.5 w-3.5" />
+      </button>
+      <span className="px-0.5">
+        {flavor} <span className="rounded-full bg-white/25 px-1.5">{qty}</span>
+      </span>
+      <button type="button" onClick={() => set(qty + 1)} className="rounded-full p-1.5 hover:bg-black/15" aria-label={`Agregar otro de ${flavor}`}>
+        <Plus className="h-3.5 w-3.5" />
+      </button>
+    </span>
   );
 }
 
-function ItemCard({ item, section }: { item: CatalogItem; section: Section }) {
-  const [pick, setPick] = useState<Pick>(null);
-  const [sugar, setSugar] = useState<Sugar>("con");
-  const hasVeggie = item.veggie_price !== null || item.veggie_flavors.length > 0;
-  const isDessert = section === "postres";
+/** Para productos sin sabores (ej. Pan integral): botón Agregar / − cantidad +. */
+function QtyControl({ itemId }: { itemId: string }) {
+  useCart();
+  const qty = cart.qty(itemId, "normal", null);
+  const set = (n: number) => cart.setQty(itemId, "normal", null, n);
+  if (qty === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => set(1)}
+        className="inline-flex items-center gap-1.5 rounded-full bg-bone px-4 py-2 text-sm font-semibold text-ink ring-1 ring-inset ring-ink/10 hover:ring-ember/50"
+      >
+        <Plus className="h-4 w-4" /> Agregar al pedido
+      </button>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-ember text-sm font-semibold text-white shadow">
+      <button type="button" onClick={() => set(qty - 1)} className="rounded-full p-2 hover:bg-black/15" aria-label="Quitar uno">
+        <Minus className="h-4 w-4" />
+      </button>
+      <span className="min-w-6 text-center">{qty}</span>
+      <button type="button" onClick={() => set(qty + 1)} className="rounded-full p-2 hover:bg-black/15" aria-label="Agregar otro">
+        <Plus className="h-4 w-4" />
+      </button>
+    </span>
+  );
+}
 
-  const fullName = item.size_note ? `${item.name} (${item.size_note})` : item.name;
-  const chosenPrice = pick?.group === "veggie" ? item.veggie_price : item.price;
-  const parts = [`Hola! Quiero pedir ${fullName}`];
-  if (pick) parts.push(`sabor ${pick.flavor}${pick.group === "veggie" ? " (vegetariana)" : ""}`);
-  if (isDessert) parts.push(sugar === "sin" ? "sin azúcar" : "con azúcar");
-  let message = parts.join(", ");
-  if (pick && chosenPrice !== null) message += ` - ${formatPrice(chosenPrice)}`;
-  message += ".";
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-full bg-bone p-1" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={value === v}
+          onClick={() => onChange(v)}
+          className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${value === v ? "bg-ember text-white shadow" : "text-ink/60 hover:text-ink"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ItemCard({ item }: { item: CatalogItem }) {
+  const s = useCart();
+  const isDessert = item.section === "postres";
+  const hasVeggie = item.veggie_price !== null || item.veggie_flavors.length > 0;
+  const hasFlavors = item.flavors.length > 0 || item.veggie_flavors.length > 0;
+  const opts: DessertOpts = s.opts[item.id] ?? DEFAULT_OPTS;
+  const inCart = s.lines.filter((l) => l.itemId === item.id).reduce((t, l) => t + l.qty, 0);
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-cream text-ink shadow-xl shadow-black/30 ring-1 ring-black/5">
@@ -97,10 +142,16 @@ function ItemCard({ item, section }: { item: CatalogItem; section: Section }) {
             </p>
           ) : (
             <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ember">
-              <Tag className="h-4 w-4" aria-hidden /> Consultá el precio por WhatsApp
+              <Tag className="h-4 w-4" aria-hidden /> Consultá gusto y precio por WhatsApp
             </p>
           )}
-          <FlavorChips flavors={item.flavors} group="normal" pick={pick} onPick={setPick} />
+          {item.flavors.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {item.flavors.map((f) => (
+                <FlavorChip key={f} itemId={item.id} group="normal" flavor={f} />
+              ))}
+            </div>
+          )}
         </div>
 
         {hasVeggie && (
@@ -116,45 +167,52 @@ function ItemCard({ item, section }: { item: CatalogItem; section: Section }) {
                 </span>
               )}
             </p>
-            <FlavorChips flavors={item.veggie_flavors} group="veggie" pick={pick} onPick={setPick} veggie />
+            {item.veggie_flavors.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {item.veggie_flavors.map((f) => (
+                  <FlavorChip key={f} itemId={item.id} group="veggie" flavor={f} veggie />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {isDessert && (
-          <div className="mt-5">
+          <div className="mt-5 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink/50">¿Cómo lo querés?</p>
-            <div className="mt-2 inline-flex rounded-full bg-bone p-1" role="radiogroup" aria-label="Azúcar">
-              {(["con", "sin"] as Sugar[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={sugar === s}
-                  onClick={() => setSugar(s)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-                    sugar === s ? "bg-ember text-white shadow" : "text-ink/60 hover:text-ink"
-                  }`}
-                >
-                  {s === "con" ? "Con azúcar" : "Sin azúcar"}
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              <Segmented
+                label="Azúcar"
+                value={opts.sugar}
+                options={[
+                  ["con", "Con azúcar"],
+                  ["sin", "Sin azúcar"],
+                ]}
+                onChange={(v) => cart.setOpts(item.id, { ...opts, sugar: v })}
+              />
+              <Segmented
+                label="Harina"
+                value={opts.flour}
+                options={[
+                  ["con", "Con harina de trigo"],
+                  ["sin", "Sin harina de trigo"],
+                ]}
+                onChange={(v) => cart.setOpts(item.id, { ...opts, flour: v })}
+              />
             </div>
           </div>
         )}
 
-        <div className="mt-auto pt-6">
-          <a
-            href={waLink(message)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 rounded-full border-2 border-ember py-3 font-semibold text-ember transition hover:bg-ember hover:text-white"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {pick ? `Pedir ${item.name}: ${pick.flavor}` : `Pedir ${item.name}`}
-          </a>
-          {(item.flavors.length > 0 || item.veggie_flavors.length > 0) && !pick && (
-            <p className="mt-2 text-center text-xs text-ink/45">Tocá un sabor para incluirlo en tu pedido</p>
-          )}
+        <div className="mt-auto pt-5">
+          {!hasFlavors && <QtyControl itemId={item.id} />}
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-ink/50">
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
+            {inCart > 0
+              ? `${inCart} en tu pedido · lo enviás abajo por WhatsApp`
+              : hasFlavors
+                ? "Tocá todos los sabores que quieras para sumarlos a tu pedido"
+                : "Sumalo a tu pedido y envialo abajo por WhatsApp"}
+          </p>
         </div>
       </div>
     </article>
@@ -176,7 +234,11 @@ export default function CatalogSection({ section }: { section: Section }) {
         sb.from("catalog_items").select("*").eq("section", section).order("sort_order").order("created_at"),
       ]);
       if (c.data) setIntro(section === "congelados" ? c.data.frozen_intro : c.data.desserts_intro);
-      if (!d.error) setItems((d.data ?? []) as CatalogItem[]);
+      if (!d.error) {
+        const list = (d.data ?? []) as CatalogItem[];
+        setItems(list);
+        cart.registerItems(list);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -223,7 +285,7 @@ export default function CatalogSection({ section }: { section: Section }) {
         <div className={`mt-12 grid gap-5 sm:grid-cols-2 ${items.length >= 3 && section === "postres" ? "lg:grid-cols-3" : ""}`}>
           {!ready && Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-white/5" />)}
           {items.map((it) => (
-            <ItemCard key={it.id} item={it} section={section} />
+            <ItemCard key={it.id} item={it} />
           ))}
         </div>
       </div>

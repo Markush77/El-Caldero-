@@ -9,7 +9,7 @@ export const DISH_TAGS = [
 
 export type DishTag = (typeof DISH_TAGS)[number];
 
-export const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Opción vegetariana", "Extra"] as const;
+export const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Variante semanal", "Extra"] as const;
 
 export type MenuConfig = {
   id: number;
@@ -43,6 +43,8 @@ export type CatalogItem = {
   section: CatalogSection;
   sort_order: number;
   name: string;
+  /** Nombre en singular para el pedido: "Milanesa" -> "Milanesa de carne". Vacío = usa `name`. */
+  singular_name: string;
   size_note: string;
   description: string;
   price: number | null;

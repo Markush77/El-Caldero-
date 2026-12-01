@@ -62,6 +62,7 @@ const emptyItem = (section: CatalogSection, sort: number): CatalogItem => ({
   section,
   sort_order: sort,
   name: "",
+  singular_name: "",
   size_note: "",
   description: "",
   price: null,
@@ -444,6 +445,20 @@ function CatalogEditor({
         <RowActions index={index} total={total} onMove={onMove} onRemove={onRemove} />
       </div>
 
+      <label className="mt-2 block">
+        <input
+          value={item.singular_name ?? ""}
+          onChange={(e) => set("singular_name", e.target.value)}
+          placeholder={frozen ? "En singular para el pedido (ej. Milanesa)" : "En singular para el pedido (ej. Budín)"}
+          className={inputCls}
+          aria-label="Nombre en singular"
+        />
+        <span className="mt-1 block text-xs text-ink/50">
+          El pedido de WhatsApp dice “{(item.singular_name || item.name || "Producto").trim()}
+          {item.flavors[0] ? ` de ${item.flavors[0].charAt(0).toLocaleLowerCase("es")}${item.flavors[0].slice(1)}` : ""}”.
+        </span>
+      </label>
+
       <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_140px]">
         <input
           value={item.size_note}
@@ -466,7 +481,7 @@ function CatalogEditor({
           />
         </label>
       </div>
-      {item.price === null && <p className="mt-1 text-xs text-ink/50">Sin precio: en la web dice “Consultá el precio por WhatsApp”.</p>}
+      {item.price === null && <p className="mt-1 text-xs text-ink/50">Sin precio: en la web dice “Consultá gusto y precio por WhatsApp”.</p>}
 
       <PhotoField ownerId={item.id} url={item.image_url} alt={item.name} onChange={onPhoto} onError={onError} />
 
@@ -680,6 +695,7 @@ function Dashboard({ session }: { session: Session }) {
           section: s,
           sort_order: i + 1,
           name: x.name.trim(),
+          singular_name: (x.singular_name ?? "").trim(),
           size_note: x.size_note.trim(),
           description: x.description.trim(),
           price: x.price,
@@ -856,10 +872,10 @@ function Dashboard({ session }: { session: Session }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => addDish("Opción vegetariana")}
+                  onClick={() => addDish("Variante semanal")}
                   className="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-400/50 py-4 font-semibold text-emerald-300 transition hover:bg-emerald-400/10"
                 >
-                  <Leaf className="h-5 w-5" /> Agregar opción vegetariana / extra
+                  <Leaf className="h-5 w-5" /> Agregar variante semanal / extra
                 </button>
               </div>
             </section>
@@ -883,7 +899,7 @@ function Dashboard({ session }: { session: Session }) {
                 />
                 <p className="mt-2 text-xs text-ink/50">
                   Precios por unidad. En la web se aclara que no están incluidos en los planes semanales.
-                  {tab === "postres" && " El cliente elige “con azúcar” o “sin azúcar” al pedir."}
+                  {tab === "postres" && " El cliente elige con o sin azúcar y con o sin harina de trigo al pedir."}
                 </p>
               </div>
             </section>

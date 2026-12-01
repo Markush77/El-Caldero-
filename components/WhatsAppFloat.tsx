@@ -1,11 +1,15 @@
 "use client";
 
 import { waLink } from "@/lib/menu";
+import { useCart } from "@/lib/cart";
 import { useNetlifyBadgeOffset } from "@/lib/useNetlifyBadge";
 import { WhatsAppIcon } from "./BrandIcons";
 
 export default function WhatsAppFloat() {
   const badge = useNetlifyBadgeOffset();
+  const { lines } = useCart();
+  // Con un pedido armado, la barra de pedido ya tiene su botón de WhatsApp.
+  if (lines.length > 0) return null;
   return (
     <a
       href={waLink("Hola! Quiero hacer un pedido de viandas.")}
